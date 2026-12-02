@@ -1,0 +1,6 @@
+export * from './capture-card'
+export * from './capture-detail'
+export * from './modal-delete-oldest'
+export * from './modal-ocr-report'
+export * from './ocr-captures'
+export * from './ocr-stats'

@@ -1,0 +1,1 @@
+import{b as e,j as o}from"./index-Dfzucr7W.js";const n=({message:r})=>{const{theme:t}=e();return r?o.jsx("span",{className:"mt-1 block text-xs",style:{color:t.text.error??t.decoration.main},children:r}):null};export{n as F};

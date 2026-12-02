@@ -1,0 +1,1 @@
+const n="XX.XXX.XXX/XXXX-99",e="999.999.999-99",X="99999-999",s=a=>a.replace(/\D/g,"").replace(/^0+/,""),c={pattern:a=>a.length<=10?"(99) 9999-9999":"(99) 99999-9999",normalize:s};export{X as a,c as b,n as c,e as d,s as n};

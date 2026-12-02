@@ -1,0 +1,1 @@
+import{m as r,N as t}from"./index-Dfzucr7W.js";const e="/network-device/asset",n="kind[eq]",u="status[eq]",i=(s,a)=>{const{data:o,...c}=r({url:e,params:{kind:s[n]||void 0,status:s[u]||void 0}},void 0,a);return{data:o,...c}},E=()=>t(e,"POST"),d=s=>t(`${e}/${s}`,"PUT"),v=s=>t(`${e}/${s}`,"DELETE");export{u as A,n as a,E as b,d as c,v as d,i as u};

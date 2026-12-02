@@ -1,0 +1,1 @@
+const s=1e3,t=/^[1-9]\d{7,14}$/,o=e=>{const n=[];return t.test(e.phone)||n.push("Telefone inválido"),(e.name.length<2||e.name.length>80)&&n.push("O nome deve ter entre 2 e 80 caracteres"),e.units.length<1?n.push("Informe ao menos um complemento"):e.units.length>6&&n.push("A unidade deve ter no máximo 6 níveis"),n};export{s as M,o as v};

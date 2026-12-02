@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+    <title>Modulocker</title>
+    <script>
+      // Aplica o tema persistido antes do primeiro paint — sem isto a página
+      // pisca no tema claro até o React montar e escrever `data-theme`.
+      // Espelha a chave de persistência do zustand em `src/store/theme.store.ts`.
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('th')
+          var mode = stored && JSON.parse(stored).state.activeTheme
+          document.documentElement.setAttribute(
+            'data-theme',
+            mode === 'dark' ? 'dark' : 'light'
+          )
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light')
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

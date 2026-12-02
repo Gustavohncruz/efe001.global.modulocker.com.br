@@ -1,0 +1,42 @@
+name: efe001-global-web
+system: easytech
+environment: prod
+namespace: default
+appVersion: latest
+
+deployment:
+  image: 012757221688.dkr.ecr.us-east-1.amazonaws.com/efe001.global
+  tag: latest
+  containerPort: 80
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 450m
+      memory: 512Mi
+
+service:
+  type: ClusterIP
+
+hpa:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 1
+
+configMaps: [common-url-config]
+
+secrets: []
+
+envs:
+  PORT: 3000
+  GEOCODER_URL: https://nominatim.openstreetmap.org
+  ROUTING_URL: https://router.project-osrm.org
+  DEBOUNCE_TIME: 500
+  BASE_URL: https://api.modulocker.app.br/v1
+  # Upstreams do proxy do NOC (nginx-custom.conf.template). São Services
+  # internos, resolvidos por request: se um deles não existir no cluster, só
+  # /noc/ responde 502 — o pod sobe e a SPA continua servida.
+  NOC_UPSTREAM: noc.prometheus-system.svc.cluster.local
+  AUTH_UPSTREAM: ews002-users-api.default.svc.cluster.local
+  EMULATOR_AUTH_UPSTREAM: ews033-condo-middleware-api.default.svc.cluster.local

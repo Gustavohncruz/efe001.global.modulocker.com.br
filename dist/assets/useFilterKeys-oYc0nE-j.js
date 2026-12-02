@@ -1,0 +1,1 @@
+import{r as a}from"./react-tEJ1xMDd.js";import{s as c}from"./index-Dfzucr7W.js";import{o as m}from"./filters-LW-VSYGX.js";const p=()=>{const{activeFilters:t,setActiveFilters:s}=c(),e=a.useCallback((r,o)=>s(i=>({...m(i,r),offset:0,...o})),[s]);return{activeFilters:t,setKeys:e}};export{p as u};

@@ -1,0 +1,1 @@
+import{b as m,j as s,t as n}from"./index-Dfzucr7W.js";const c=({label:t,required:r=!1,style:o,className:a,...l})=>{const{theme:e}=m();return s.jsxs("label",{className:n("mb-1 text-sm font-medium",a),style:{color:e.text.primary,...o},...l,children:[t," ",r&&s.jsx("span",{style:{color:e.text.error},children:"*"})]})};export{c as L};

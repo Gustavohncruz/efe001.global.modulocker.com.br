@@ -1,0 +1,1 @@
+const n=e=>e.version==="new"?"new":"legacy",t=e=>`/condominiums/dashboard/${n(e)==="new"?"n":"l"}/${e.id}`,a=e=>n(e)==="legacy"?"legacy":e.directResidentEnroll===!1?"invite":"direct";export{n as a,t as c,a as g};

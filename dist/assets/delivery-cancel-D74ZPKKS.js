@@ -1,0 +1,1 @@
+const n={NOT_FOUND:"A encomenda não existe no equipamento",ALREADY_FINISHED:"A encomenda já foi encerrada no equipamento",DEVICE_BUSY:"O equipamento está em uso; tente de novo em instantes"},o=e=>e?.reason&&n[e.reason]||e?.errorMessage||void 0;export{o as c};

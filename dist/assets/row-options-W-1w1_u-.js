@@ -1,0 +1,1 @@
+import{j as o}from"./index-Dfzucr7W.js";import"./react-tEJ1xMDd.js";import{I as r}from"./icon-menu-button-BqCV_Qc6.js";import"./map-BpKumnZa.js";import"./charts-D9yt3MQm.js";import{cH as s}from"./icons-BKZ9Mwbh.js";const a=({items:t})=>o.jsx(r,{items:t,icon:o.jsx(s,{size:16}),closeOnScroll:!0});export{a as R};

@@ -1,0 +1,1 @@
+import{j as t}from"./index-Dfzucr7W.js";import"./react-tEJ1xMDd.js";import"./map-BpKumnZa.js";import"./charts-D9yt3MQm.js";import{S as o}from"./status-badge-BrVYV-IU.js";import{b as a}from"./devices-DRjffxyL.js";const f=({boardType:r})=>t.jsx(o,{dot:!0,tone:r?"primary":"default",children:a(r)});export{f as B};

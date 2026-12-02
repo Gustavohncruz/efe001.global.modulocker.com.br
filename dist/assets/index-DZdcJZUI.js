@@ -1,0 +1,1 @@
+import{a as r}from"./index-Dfzucr7W.js";const c=()=>{const{currentAccount:s}=r(),e=s?.type==="backoffice",o=s?.profile?.toLowerCase();return{isBackoffice:e,isDevops:e&&o==="devops",isManager:e&&o==="manager",isSupport:e&&o==="suporte"}};export{c as u};

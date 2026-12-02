@@ -1,0 +1,1 @@
+import{m as c,N as s}from"./index-Dfzucr7W.js";const t="/network-device/site",o=e=>{const{data:r,...a}=c({url:t,...e});return{data:r,...a}},u=()=>s(t,"POST"),S=e=>s(`${t}/${e}`,"PUT"),n=e=>s(`${t}/${e}`,"DELETE");export{u as a,S as b,n as c,o as u};

@@ -1,0 +1,8 @@
+Deploy realizado com sucesso!!!
+{{- $image := .Values.deployment.image}}
+{{- $tag := .Values.deployment.tag}}
+{{- if $tag}}
+Imagem deployada: {{ printf "%s:%s" $image $tag}}
+{{- else}}
+Imagem deployada: {{ $image}}
+{{end}}

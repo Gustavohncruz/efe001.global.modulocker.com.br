@@ -1,0 +1,1 @@
+import{k as i}from"./index-Dfzucr7W.js";const s=o=>{if(!o)return"";const r=Math.max(0,i().diff(i(o),"second"));if(r<60)return`há ${r}s`;const n=Math.round(r/60);if(n<60)return`há ${n} min`;const t=Math.round(n/60);return t<24?`há ${t} h`:`há ${Math.round(t/24)} d`};export{s as r};

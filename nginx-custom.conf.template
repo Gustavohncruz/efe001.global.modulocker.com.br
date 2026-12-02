@@ -1,0 +1,193 @@
+# Config do nginx que serve a SPA. Processado por `envsubst` na subida do
+# container (ver Dockerfile): os `${...}` abaixo vêm das envs do deployment,
+# definidas em charts/envs/<ambiente>/values.yaml.
+
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Assets com hash no nome (Vite) -> imutaveis, cacheia por 1 ano
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    # ------------------------------------------------------------------
+    # NOC
+    #
+    # O NOC tem ingress interno (kong-private) e só responde na VPN. Quem busca
+    # o conteúdo aqui é este nginx, que roda dentro do cluster — é isso que faz
+    # a tela funcionar na internet pública sem abrir o NOC para o mundo.
+    #
+    # O preço é que cada request precisa provar quem é. Um iframe não envia
+    # `Authorization`, então a prova é o cookie `noc_sess`, emitido pelo ews002
+    # em /noc/session e conferido a cada request pelo auth_request abaixo.
+    #
+    # Os upstreams entram em `proxy_pass` por variável, e não literalmente: com
+    # nome literal o nginx resolve na leitura da config e aborta a subida se o
+    # Service não existir (`host not found in upstream`), derrubando a SPA
+    # inteira por causa do NOC. Por variável, a resolução passa para o request,
+    # com o `resolver` abaixo, e a ausência do Service vira 502 só em /noc/.
+    # ------------------------------------------------------------------
+
+    resolver kube-dns.kube-system.svc.cluster.local valid=30s ipv6=off;
+
+    set $noc_upstream  ${NOC_UPSTREAM};
+    set $auth_upstream ${AUTH_UPSTREAM};
+
+    location = /noc {
+        return 301 /noc/;
+    }
+
+    # Emissão e revogação do cookie. Precisa ser same-origin: o `Set-Cookie`
+    # tem de sair no domínio desta aplicação, senão o iframe não o devolve.
+    # Vai direto ao serviço, sem passar pelo gateway — o `Authorization` do
+    # usuário segue no request e o guard do ews002 decide se o perfil tem
+    # acesso ao NOC.
+    location = /noc/session {
+        proxy_pass http://$auth_upstream/v1/noc/session;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        add_header Cache-Control "no-store";
+    }
+
+    # Alvo do auth_request. `internal` deixa o endpoint inalcançável de fora.
+    location = /_noc_authz {
+        internal;
+        proxy_pass http://$auth_upstream/v1/noc/authz;
+        proxy_http_version 1.1;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Host $host;
+    }
+
+    # O expression browser aceita qualquer query contra o Prometheus, e
+    # purge/delete/policy destroem fila. Nada disso é usado pela tela — quem
+    # precisa continua entrando pela VPN.
+    location ~ ^/noc/(prometheus|rabbit/(purge|delete|policy))(/|$) {
+        return 403;
+    }
+
+    # Aceite de alarme: os únicos writes liberados por aqui.
+    location ~ ^/noc/alertmanager/api/v2/silences?(/|$) {
+        auth_request /_noc_authz;
+        auth_request_set $noc_user $upstream_http_x_noc_user;
+        error_page 401 = @noc_expirado;
+
+        limit_except GET POST DELETE { deny all; }
+
+        rewrite ^/noc/(.*)$ /$1 break;
+        proxy_pass http://$noc_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Remote-User $noc_user;
+        proxy_read_timeout 60s;
+        add_header Cache-Control "no-store";
+    }
+
+    # Todo o resto do NOC: página, Prometheus query API, alarmes, logs de pod e
+    # listagem de filas. Somente leitura.
+    location /noc/ {
+        auth_request /_noc_authz;
+        auth_request_set $noc_user $upstream_http_x_noc_user;
+        error_page 401 = @noc_expirado;
+
+        limit_except GET HEAD { deny all; }
+
+        rewrite ^/noc/(.*)$ /$1 break;
+        proxy_pass http://$noc_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Remote-User $noc_user;
+        # /logs/tail lê do apiserver e pode demorar; o NOC corta em 30s.
+        proxy_read_timeout 60s;
+
+        # Defensivo: hoje o NOC não manda nenhum dos dois, mas se um dia mandar,
+        # o embed quebraria silenciosamente.
+        proxy_hide_header X-Frame-Options;
+        proxy_hide_header Content-Security-Policy;
+
+        # A página do NOC monta as URLs de backend em caminho absoluto
+        # (`/api/v1`, `/logs/...`). Servida sob /noc/, precisa apontar para
+        # dentro do prefixo. Se essas constantes mudarem no repo do NOC
+        # (terraform/.../observability/files/noc/index.html), o embed para de
+        # funcionar — é o acoplamento conhecido desta solução.
+        sub_filter_once off;
+        sub_filter "'/api/v1'"                "'/noc/api/v1'";
+        sub_filter "'/prometheus'"            "'/noc/prometheus'";
+        sub_filter "'/alertmanager/api/v2'"   "'/noc/alertmanager/api/v2'";
+        sub_filter "'/rabbit'"                "'/noc/rabbit'";
+        sub_filter "'/logs/pods?deployment='" "'/noc/logs/pods?deployment='";
+        sub_filter "'/logs/tail?pod='"        "'/noc/logs/tail?pod='";
+        # sub_filter não enxerga corpo comprimido.
+        proxy_set_header Accept-Encoding "";
+
+        add_header Cache-Control "no-store";
+    }
+
+    # Cookie vencido com a aba aberta. Sem isso o usuário veria o 401 padrão do
+    # nginx dentro do iframe.
+    location @noc_expirado {
+        default_type text/html;
+        add_header Cache-Control "no-store";
+        return 401 '<!doctype html><meta charset="utf-8"><body style="font-family:system-ui,sans-serif;padding:24px;color:#555">Sessão do NOC expirada. Recarregue a página.</body>';
+    }
+
+    # ------------------------------------------------------------------
+    # Emuladores
+    #
+    # Tela (VNC) e câmera de uma instância de emulador, por WebSocket. As
+    # instâncias não têm entrada própria: quem as alcança é este nginx, de
+    # dentro do cluster.
+    #
+    # WebSocket do navegador não envia `Authorization`, então a prova é o
+    # bilhete temporário que vai no caminho, emitido pelo ews033 para quem tem
+    # a rota liberada no perfil. O auth_request confere o bilhete e devolve, em
+    # cabeçalhos, o endereço da instância e o token do canal — a chave da
+    # instância nunca chega ao navegador.
+    # ------------------------------------------------------------------
+
+    set $emulator_auth_upstream ${EMULATOR_AUTH_UPSTREAM};
+
+    location = /_emulator_authz {
+        internal;
+        proxy_pass http://$emulator_auth_upstream/v1/emulator-relay/authz;
+        proxy_http_version 1.1;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Emulator-Ticket $emulator_ticket;
+        proxy_set_header X-Emulator-Channel $emulator_channel;
+    }
+
+    location ~ ^/emuladores/stream/(?<emulator_ticket>[0-9a-f]+)/(?<emulator_channel>tela|camera)$ {
+        auth_request /_emulator_authz;
+        auth_request_set $emulator_upstream $upstream_http_x_emulator_upstream;
+        auth_request_set $emulator_token    $upstream_http_x_emulator_token;
+
+        proxy_pass http://$emulator_upstream/websockify?token=$emulator_token;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        # A tela parada não trafega nada; sem isto o nginx derruba em 60s.
+        proxy_read_timeout 1h;
+        proxy_send_timeout 1h;
+        # O bilhete está no caminho.
+        access_log off;
+    }
+
+    # index.html + fallback SPA -> nunca cacheia, sempre revalida
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        add_header X-Frame-Options DENY;
+        add_header Content-Security-Policy "frame-ancestors 'none'";
+    }
+
+    location /actuator/health {
+        add_header Content-Type application/json;
+        return 200 '{"status":"UP"}';
+    }
+}

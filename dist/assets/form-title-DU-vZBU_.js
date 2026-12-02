@@ -1,0 +1,1 @@
+import{b as s,j as o}from"./index-Dfzucr7W.js";const m=({children:e})=>{const{theme:t}=s();return o.jsx("div",{className:"flex justify-center my-7 text-4xl font-semibold",style:{color:t.text.primary},children:e})};export{m as F};

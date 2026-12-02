@@ -1,0 +1,1 @@
+import{N as o,m as n}from"./index-Dfzucr7W.js";const c=(e,t)=>{const{data:s,...a}=n({url:"invoice-payer",params:e},void 0,t);return{data:s,...a}},u=()=>{const{mutate:e,...t}=o("/invoice-payer","POST");return{mutate:async a=>await e({data:a}),...t}},i=()=>{const{mutate:e,...t}=o("/invoice-payer","PUT");return{mutate:async a=>await e({data:a}),...t}};export{u as a,i as b,c as u};

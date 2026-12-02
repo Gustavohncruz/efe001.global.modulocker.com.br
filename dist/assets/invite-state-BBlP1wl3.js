@@ -1,0 +1,1 @@
+const a={waiting:{label:"Aguardando aceite",tone:"warning"},acked:{label:"Aceito",tone:"success"},notAcked:{label:"Recusado",tone:"error"},expired:{label:"Vencido",tone:"default"}},o=e=>a[`${e.charAt(0).toLowerCase()}${e.slice(1)}`]??{label:e,tone:"default"};export{o as i};

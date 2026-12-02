@@ -1,0 +1,1 @@
+import{a as u,j as e,B as s}from"./index-Dfzucr7W.js";import"./react-tEJ1xMDd.js";import"./map-BpKumnZa.js";import"./charts-D9yt3MQm.js";const a=({label:r="+ Incluir",onClick:o,permission:t})=>{const{currentAccount:n}=u();return t&&!t.includes(n?.type)?null:e.jsx(s,{label:r,onClick:o})};export{a as A};

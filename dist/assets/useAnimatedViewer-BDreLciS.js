@@ -1,0 +1,1 @@
+import{r as s}from"./react-tEJ1xMDd.js";const a=50,l=150,S=t=>{const[o,e]=s.useState(!1),[n,u]=s.useState(t);return s.useEffect(()=>{if(t!==null){const i=setTimeout(()=>{e(!1),u(t),requestAnimationFrame(()=>e(!0))},n!==null?a:0);return()=>clearTimeout(i)}const r=setTimeout(()=>{e(!1),u(null)},l);return()=>clearTimeout(r)},[t]),{visible:o,content:n}};export{S as u};

@@ -1,0 +1,1 @@
+import{k as s}from"./index-Dfzucr7W.js";const o=a=>{const r=s(a);return a&&r.isValid()?r.format("DD/MM/YY HH:mm"):"-"},m=a=>{const r=s(a);return a&&r.isValid()?r.format("DD/MM/YYYY"):"-"};export{m as a,o as f};

@@ -1,0 +1,1 @@
+import{r as e}from"./react-tEJ1xMDd.js";const s=300,E=(r,o,t=!0)=>{const u=e.useEffectEvent(()=>{r()});e.useEffect(()=>{if(!t)return;const c=setTimeout(u,s);return()=>clearTimeout(c)},[t,...o])};export{E as u};

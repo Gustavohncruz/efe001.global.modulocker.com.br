@@ -1,0 +1,386 @@
+@import 'tailwindcss';
+
+/*
+ * Tokens de cor da aplicação.
+ *
+ * Fonte de verdade em CSS: `src/theme/theme.ts` expõe cada um destes como
+ * `var(--app-…)` através do objeto `theme`, para que trocar o modo seja um
+ * único `data-theme` no <html> — repintado pelo browser, sem re-render do
+ * React. A paleta crua equivalente vive em `palettes`, para os poucos casos
+ * que precisam de um valor real em JS (ApexCharts, canvas).
+ *
+ * `:root` carrega o tema claro (default do store); `[data-theme='dark']`
+ * sobrescreve apenas o que difere.
+ */
+:root {
+  --app-bg-primary: #f3f4f9;
+  --app-bg-secondary: #ffffff;
+  --app-bg-toggle: #ffc675;
+  --app-bg-success: #ff650080;
+  --app-bg-warning: #6f7a8070;
+
+  --app-border-primary: #e0e0e0;
+  --app-border-secondary: #c1d0db;
+
+  --app-decoration-main: #ff6500;
+  --app-decoration-opacity: #ff650030;
+  --app-decoration-event: #ff650070;
+
+  --app-text-primary: #011e3d;
+  --app-text-secondary: #ff6500;
+  --app-text-success: #27ce88;
+  --app-text-error: #fb2c36;
+  --app-text-warning: #ffc107;
+  --app-text-opacity: #011e3d70;
+
+  --app-scrollbar-thumb: rgba(0, 0, 0, 0.2);
+  --app-scrollbar-thumb-hover: rgba(0, 0, 0, 0.35);
+
+  --app-bg-primary-rgb: 243 244 249;
+  --app-bg-secondary-rgb: 255 255 255;
+  --app-bg-toggle-rgb: 255 198 117;
+  --app-bg-success-rgb: 255 101 0;
+  --app-bg-success-a: 0.502;
+  --app-bg-warning-rgb: 111 122 128;
+  --app-bg-warning-a: 0.439;
+  --app-border-primary-rgb: 224 224 224;
+  --app-border-secondary-rgb: 193 208 219;
+  --app-decoration-main-rgb: 255 101 0;
+  --app-decoration-opacity-rgb: 255 101 0;
+  --app-decoration-opacity-a: 0.188;
+  --app-decoration-event-rgb: 255 101 0;
+  --app-decoration-event-a: 0.439;
+  --app-text-primary-rgb: 1 30 61;
+  --app-text-secondary-rgb: 255 101 0;
+  --app-text-success-rgb: 39 206 136;
+  --app-text-error-rgb: 251 44 54;
+  --app-text-warning-rgb: 255 193 7;
+  --app-text-opacity-rgb: 1 30 61;
+  --app-text-opacity-a: 0.439;
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --app-bg-primary: #011e3d;
+  --app-bg-secondary: #222b36;
+  --app-bg-success: #a7beda80;
+  --app-bg-warning: #6f7a80;
+
+  --app-border-primary: #011e3d;
+  --app-border-secondary: #6f7a80;
+
+  --app-text-primary: #ffffff;
+  --app-text-opacity: #ffffff80;
+
+  --app-scrollbar-thumb: rgba(255, 255, 255, 0.15);
+  --app-scrollbar-thumb-hover: rgba(255, 255, 255, 0.25);
+
+  --app-bg-primary-rgb: 1 30 61;
+  --app-bg-secondary-rgb: 34 43 54;
+  --app-bg-success-rgb: 167 190 218;
+  --app-bg-success-a: 0.502;
+  --app-bg-warning-rgb: 111 122 128;
+  --app-bg-warning-a: 1;
+  --app-border-primary-rgb: 1 30 61;
+  --app-border-secondary-rgb: 111 122 128;
+  --app-text-primary-rgb: 255 255 255;
+  --app-text-opacity-rgb: 255 255 255;
+  --app-text-opacity-a: 0.502;
+
+  color-scheme: dark;
+}
+
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color: var(--app-text-primary);
+  background-color: var(--app-bg-primary);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.draft-settings-code {
+  font-family: 'Roboto Mono', monospace !important;
+}
+
+a {
+  font-weight: 500;
+  color: #646cff;
+  text-decoration: inherit;
+}
+a:hover {
+  color: #535bf2;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--app-scrollbar-thumb);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--app-scrollbar-thumb-hover);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-scrollbar-thumb) transparent;
+}
+
+h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+}
+
+/*
+ * Durante a troca de tema, suprime as transições de cor (30+ utilitários
+ * `transition-colors duration-300` na base) para que a repintura aconteça em um
+ * frame só, em vez de escalonada ao longo de 300ms.
+ */
+[data-theme-switching] *,
+[data-theme-switching] *::before,
+[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+/* Number input spin buttons */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+@keyframes reverse-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@utility animate-reverse-spin {
+  animation: reverse-spin 1s linear infinite;
+}
+
+@keyframes ripple {
+  0% {
+    width: 0;
+    height: 0;
+    opacity: 0.5;
+  }
+  100% {
+    width: 200px;
+    height: 200px;
+    opacity: 0;
+  }
+}
+
+@keyframes slide-down-in {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up-out {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+@utility animate-slide-down-in {
+  animation: slide-down-in 250ms ease-out both;
+}
+
+@utility animate-slide-up-out {
+  animation: slide-up-out 250ms ease-in both;
+}
+
+@keyframes page-slide-left {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes page-slide-right {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@utility animate-page-left {
+  animation: page-slide-left 250ms ease-out both;
+}
+
+@utility animate-page-right {
+  animation: page-slide-right 250ms ease-out both;
+}
+
+/* Abertura/fechamento de um painel empilhado (master-detail). A entrada é um
+   pouco mais lenta que a saída: entrar chama a atenção para o que apareceu,
+   sair só precisa liberar o espaço. */
+@keyframes panel-in {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes panel-out {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+}
+
+@utility animate-panel-in {
+  animation: panel-in 260ms ease-out both;
+  transform-origin: top center;
+}
+
+@utility animate-panel-out {
+  animation: panel-out 180ms ease-in both;
+  transform-origin: top center;
+}
+
+/* Saída de um item de lista: primeiro some, depois libera a altura, para a
+   lista não "pular". Depende do wrapper ser um grid com grid-template-rows. */
+@keyframes card-remove {
+  0% {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  40% {
+    grid-template-rows: 1fr;
+    opacity: 0;
+  }
+  100% {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@utility animate-card-remove {
+  animation: card-remove 400ms ease-in-out both;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible !important;
+  }
+  .print-area {
+    position: fixed !important;
+    inset: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .print-scale {
+    transform: scale(var(--print-scale, 1));
+    transform-origin: center center;
+  }
+}
+
+@keyframes progress-stripes {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 1rem 0;
+  }
+}
+
+@utility animate-progress-stripes {
+  animation: progress-stripes 900ms linear infinite;
+}
+
+@keyframes progress-shine {
+  0% {
+    transform: translateX(-140%);
+  }
+  60%,
+  100% {
+    transform: translateX(340%);
+  }
+}
+
+@utility animate-progress-shine {
+  animation: progress-shine 1900ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-progress-stripes,
+  .animate-progress-shine {
+    animation: none;
+  }
+}
